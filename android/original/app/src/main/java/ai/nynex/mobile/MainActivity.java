@@ -1743,12 +1743,18 @@ public final class MainActivity extends Activity {
              actions.addView(button("下載 PNG",v->saveSvg(code)),new LinearLayout.LayoutParams(0,-2,1));
          }
          block.addView(actions);
-        toggle.setOnClickListener(v->{
-            if(block.getChildCount()==3)block.addView(createCodeBlockView(code,language));
-            else block.getChildAt(3).setVisibility(block.getChildAt(3).getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);
-            toggle.setText(block.getChildAt(3).getVisibility()==View.VISIBLE?"收合原始碼":"查看原始碼");
-        });
-        return block;
+        // 直接保存程式碼檢視，避免新增間距時切換到錯誤的子元件。
+         toggle.setOnClickListener(new View.OnClickListener(){
+             private View source;
+             public void onClick(View v){
+                 if(source==null){
+                     source=createCodeBlockView(code,language);
+                     block.addView(source);
+                 }else source.setVisibility(source.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);
+                 toggle.setText(source.getVisibility()==View.VISIBLE?"收合原始碼":"查看原始碼");
+             }
+         });
+         return block;
     }
 
     private View createCodeBlockView(String rawCode, String lang) {
