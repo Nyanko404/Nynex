@@ -1721,7 +1721,10 @@ public final class MainActivity extends Activity {
         LinearLayout block=column();
         ImageView preview=new ImageView(this);
         preview.setAdjustViewBounds(true);
-        preview.setContentDescription(graphic.description);
+        // 預覽套用圓角遮罩，匯出的原始圖片維持完整尺寸。
+         preview.setBackground(round(Color.WHITE,16,0,0));
+         preview.setClipToOutline(true);
+         preview.setContentDescription(graphic.description);
         preview.setImageBitmap(graphic.image);
         preview.setOnClickListener(v->{
             ImageView full=new ImageView(this);
@@ -1730,6 +1733,7 @@ public final class MainActivity extends Activity {
             styleDialog(new AlertDialog.Builder(this).setView(full).setPositiveButton("關閉",null).show());
         });
         block.addView(preview,new LinearLayout.LayoutParams(-1,-2));
+        gap(block,8);
         block.addView(text(graphic.description,14,ink()));
         Button toggle=button("查看原始碼",v->{});
         LinearLayout actions=row();
@@ -1815,7 +1819,7 @@ public final class MainActivity extends Activity {
     private LinearLayout composerDock() {
         attachmentNames=draftAttachments.computeIfAbsent(draftId(),key->new ArrayList<>());
         LinearLayout dock = column();
-        dock.setPadding(dp(16), dp(4), dp(16), dp(10));
+        dock.setPadding(dp(16), dp(10), dp(16), dp(10));
 
         if(!roleMode && webDrafts.contains(draftId())){
             Button online=button("連網回答 · 僅本次  ×",v->{
@@ -3785,8 +3789,12 @@ public final class MainActivity extends Activity {
                  line.addView(text(String.format(Locale.TAIWAN,"%,d",counts[i]),16,i==2?primary():ink()));card.addView(line);
              }
              gap(card,12);card.addView(caption("含系統提示與記憶，不含圖片、待搜尋內容與回覆。實際用量依服務商計算。"));
-             showBottomSheetView(card);
-         }catch(Exception e){Toast.makeText(this,"目前無法估算",Toast.LENGTH_SHORT).show();}
+             if(current!=null && history.length()>1){
+                  gap(card,12);
+                  card.addView(button("手動壓縮",v->{discardSheet();compressionDialog();}),new LinearLayout.LayoutParams(-1,-2));
+              }
+              showBottomSheetView(card);
+          }catch(Exception e){Toast.makeText(this,"目前無法估算",Toast.LENGTH_SHORT).show();}
      }
  
      private void addProviderCard(LinearLayout parent,JSONObject p){

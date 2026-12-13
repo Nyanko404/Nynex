@@ -631,6 +631,14 @@ function App({ data }) {
         (!current || !current.messages.length ? "landing" : "")
       }
     >
+      {scrolled && current?.messages.length > 0 && menu !== "usage" && (
+        <Icon
+          className="icon down"
+          icon={ArrowDown}
+          label="回到最新訊息"
+          onClick={() => (feed.current.scrollTop = feed.current.scrollHeight)}
+        />
+      )}
       <div
         className="composer"
         onMouseDown={(e) => {
@@ -797,6 +805,20 @@ function App({ data }) {
                         "% 時，送出前自動摘要較早對話，另計用量。"
                       : "自動壓縮已停用"}
                   </small>
+                  {current?.messages.length > 0 && !temp && (
+                    <button
+                      type="button"
+                      className="soft"
+                      disabled={running || !cfg.memory}
+                      title="整理較早的對話，會額外消耗 API 額度"
+                      onClick={() => {
+                        pop("");
+                        send(false, true);
+                      }}
+                    >
+                      手動壓縮
+                    </button>
+                  )}
                   <strong>預估 Token 用量</strong>
                   {usage &&
                     ["當前輸入", "上下文", "總計"].map((v, i) => (
@@ -1237,16 +1259,6 @@ function App({ data }) {
                       )}
                     </div>
                   </div>
-                  {scrolled && (
-                    <Icon
-                      className="icon down"
-                      icon={ArrowDown}
-                      label="回到最新訊息"
-                      onClick={() =>
-                        (feed.current.scrollTop = feed.current.scrollHeight)
-                      }
-                    />
-                  )}
                   {composer}
                 </>
               )}

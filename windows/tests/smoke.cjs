@@ -244,6 +244,7 @@ const server = http.createServer((req, res) => {
     assert.equal(Number(counts[0]), 2);
     assert.equal(Number(counts[2]), 2 + Number(counts[1]));
     assert.equal(await p.locator(".token-meter progress").count(), 1);
+    assert.equal(await btn("手動壓縮").count(), 1);
     await snap("usage");
     for (const [w, h] of [
       [640, 480],
@@ -275,6 +276,16 @@ const server = http.createServer((req, res) => {
     }
     await p.keyboard.press("Escape");
     await p.locator(".composer textarea").fill("");
+    // 手動摘要未達自動門檻也能使用，清除摘要不應移除原文。
+    await click("預估 Token 用量");
+    await click("手動壓縮");
+    await click("對話資訊");
+    await btn("清除摘要").waitFor({ timeout: 5000 });
+    assert.equal(calls.at(-1)[1].max_tokens, 650);
+    await click("清除摘要");
+    await click("收合");
+    assert.ok(await p.locator(".markdown table").count());
+    console.log("manual compression passed");
     const opened = path.join(dir, "opened.jsonl");
     assert(!fs.existsSync(opened));
     assert.equal(await p.locator(".markdown code a").count(), 0);

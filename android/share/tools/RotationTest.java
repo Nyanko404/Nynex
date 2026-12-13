@@ -63,8 +63,12 @@ public class RotationTest {
         assert !RoleContext.build(role,c).toString().contains("月光");
         System.out.println("PASS memory, reload, edit, isolation; JSON chars "+original+" -> "+input.toString().length());
         JSONObject saved=new JSONObject().put("id","a").put("roleId","r").put("messages",novel);
-        JSONObject settings=new JSONObject().put("compressionPrompt","測試壓縮提示詞");
+        JSONObject settings=new JSONObject().put("compressionPrompt","測試壓縮提示詞").put("autoCompress",false);
         assert RoleContext.plan(saved,settings,false)==null;
+        String before=novel.toString();
+        RoleContext.Compression manual=RoleContext.plan(saved,settings,true);
+        assert manual!=null && manual.save(new JSONObject(saved.toString()),"手動摘要");
+        assert before.equals(novel.toString());
         settings.put("autoCompress",true);
         RoleContext.Compression plan=RoleContext.plan(saved,settings,false);
         assert plan!=null && plan.request.toString().contains("測試壓縮提示詞");

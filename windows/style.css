@@ -628,7 +628,7 @@ main {
 }
 .down {
   position: absolute;
-  bottom: 174px;
+  bottom: calc(100% + 20px);
   left: calc(50% - 17px);
   background: var(--panel);
   border: 1px solid var(--line);
@@ -2112,4 +2112,32 @@ dialog.probe {
       transform: translateY(5px) scale(0.985);
     }
   }
+}
+
+/* 捲動邊界留白，不讓切到一半的圖表直接接上輸入框。 */
+.thread {
+  margin-bottom: 10px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 10px,
+    #000 calc(100% - 18px),
+    transparent
+  );
+}
+.app:not(.pixel) .markdown :is(.svg-preview, canvas, img) {
+  border-radius: 14px;
+}
+.app:not(.pixel) .markdown :is(.codebox, .tablebox) {
+  border-radius: 16px;
+  overflow: hidden;
+}
+.token-meter > button.soft {
+  justify-content: center;
+  min-height: 34px;
+  border-radius: 12px;
+}
+.compose-wrap .down {
+  z-index: 1;
+  box-shadow: 0 2px 10px #0002;
 }
