@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nynex 分享版</string>
+    <string name="loading_models">正在載入「%1$s」的聊天模型…</string>
+    <string name="no_models">目前無法取得模型清單，可使用服務預設模型或先檢查 API Key。</string>
+    <string name="for_role">選擇模型 · 點選後立即套用到此角色</string>
+    <string name="for_chat">選擇模型 · 點選後立即套用到一般對話</string>
+    <string name="web_news">Tavily 優先搜尋新聞</string>
+    <string name="private_hint">暫存對話</string>
+    <string name="private_send">↑</string>
+    <string name="private_stop">■</string>
+    <string name="private_working">正在回覆…</string>
+    <string name="web_auto">明確要求上網搜尋時直接查詢</string>
+    <string name="record_field">欄位 %1$d</string>
+    <string name="record_title">%1$d · %2$s</string>
+<string name="catalog_count">%1$d 個模型</string>
+ <string name="remote_count">已連線 · %1$d 個工具</string>
+ <string name="mcp_bad">請輸入不含查詢參數與帳密的 HTTPS 網址</string>
+<string name="mcp_error">連線失敗，請確認網址、權限與 MCP 協定版本。</string>
+</resources>
+

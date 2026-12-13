@@ -1,0 +1,17 @@
+node_modules/
+dist/
+release/
+.gradle/
+build/
+local.properties
+*.keystore
+*.jks
+*.p12
+*.pem
+*.dpapi
+.env*
+*.log
+*.apk
+*.exe
+windows/tests/*.png
+.idea/

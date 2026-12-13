@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Nynex" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">@color/nynex_primary</item>
+        <item name="android:navigationBarColor">@color/nynex_surface</item>
+        <item name="android:statusBarColor">@color/nynex_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    <style name="ThemeAccentRose"><item name="android:colorAccent">#AF485B</item></style>
+    <style name="ThemeAccentOcean"><item name="android:colorAccent">#2D5168</item></style>
+    <style name="ThemeAccentForest"><item name="android:colorAccent">#35654B</item></style>
+    <style name="ThemeAccentViolet"><item name="android:colorAccent">#765293</item></style>
+    <style name="ThemeAccentAmber"><item name="android:colorAccent">#956016</item></style>
+    <style name="ThemeAccentGraphite"><item name="android:colorAccent">#555C68</item></style>
+    <style name="ThemeAccentRed"><item name="android:colorAccent">#DC2626</item></style>
+</resources>
