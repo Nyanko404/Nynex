@@ -11,8 +11,8 @@ android {
         applicationId 'ai.nynex.mobile'
         minSdk 26
         targetSdk 35
-        versionCode 34
-        versionName 'Nynex_v1.0'
+        versionCode 40
+        versionName 'Nynex_v1.1.5'
         testInstrumentationRunner 'android.test.InstrumentationTestRunner'
 
     }

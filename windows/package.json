@@ -1,7 +1,7 @@
 {
   "name": "nynex-win",
   "productName": "Nynex",
-  "version": "1.0.0",
+  "version": "1.1.5",
   "private": true,
   "author": "Nynex",
   "description": "Nynex 桌面版",
@@ -50,7 +50,8 @@
       "probe.cjs",
       "dist/**/*",
       "LICENSE",
-      "notices/**/*"
+      "notices/**/*",
+      "cli.cjs"
     ],
     "electronDist": "node_modules/electron/dist",
     "win": {
@@ -60,7 +61,7 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Nynex_v1.0_Windows_x64_Setup.exe"
+      "artifactName": "Nynex_v1.1.5_Windows_x64_Setup.exe"
     }
   }
 }

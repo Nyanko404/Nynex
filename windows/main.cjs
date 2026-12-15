@@ -70,6 +70,24 @@ function persist(next, tav, connection = remote) {
   providers = next;
   tavily = tav;
 }
+const cli = require("./cli.cjs"),
+  cliFile = join(dir, "cli-paths.json");
+let cliPaths = {},
+  customClis = [];
+try {
+  const v = JSON.parse(fs.readFileSync(cliFile, "utf8"));
+  if (v && typeof v === "object") {
+    const { __custom, ...paths } = v;
+    cliPaths = paths;
+    customClis = cli.loadCustom(__custom);
+  }
+} catch {}
+// 內建 CLI 路徑與自訂 CLI 設定共用 cli-paths.json（自訂設定為純資料，不含可執行腳本）。
+function writeCliFile(paths, custom) {
+  write(cliFile, JSON.stringify({ ...paths, __custom: custom }));
+  cliPaths = paths;
+  customClis = custom;
+}
 function credentials() {
   const mask = (keys) =>
     keys.map((k) => ({
@@ -77,6 +95,8 @@ function credentials() {
       label: k.length > 8 ? "•••• " + k.slice(-4) : "••••",
     }));
   return {
+    cli: cli.catalog(cliPaths, customClis),
+    customTemplates: cli.customTemplates,
     providers: providers.map((p) => ({ ...p, keys: mask(p.keys) })),
     remote: remote?.url || "",
     tavily: mask(tavily),
@@ -206,6 +226,81 @@ function load() {
   if (!fs.existsSync(store)) return {};
   return JSON.parse(fs.readFileSync(store, "utf8"));
 }
+async function browseExe() {
+  const result = await require("electron").dialog.showOpenDialog(win, {
+    properties: ["openFile"],
+    filters: [
+      { name: "CLI 啟動檔", extensions: ["cmd", "exe", "bat", "ps1"] },
+      { name: "所有檔案", extensions: ["*"] },
+    ],
+  });
+  return result.canceled ? null : result.filePaths[0];
+}
+// 自訂 CLI 的新增、編輯、移除、偵測與瀏覽。
+async function customCliOp(arg) {
+  const { action } = arg;
+  if (action === "browse") return browseExe();
+  if (action === "detect") return cli.detectCustom(arg.name);
+  if (action === "remove") {
+    const id = String(arg.id || "");
+    if (!customClis.some((c) => c.id === id)) throw Error("找不到自訂 CLI");
+    writeCliFile(cliPaths, customClis.filter((c) => c.id !== id));
+    return credentials();
+  }
+  if (action === "save") {
+    const input = arg.config || {};
+    const old = customClis.find((c) => c.id === input.id);
+    if (input.id && !old) throw Error("找不到要編輯的自訂 CLI");
+    const id = old ? old.id : cli.newCustomId(customClis);
+    const cfg = cli.normalizeCustom({ ...input, id });
+    const list = old
+      ? customClis.map((c) => (c === old ? cfg : c))
+      : [...customClis, cfg];
+    if (list.length > 20) throw Error("自訂 CLI 最多 20 個");
+    writeCliFile(cliPaths, list);
+    return credentials();
+  }
+  throw Error("無效操作");
+}
+// 自訂 CLI 的模型清單、版本、測試收發與登入說明。
+async function customCliAction(key, action) {
+  const cfg = customClis.find((c) => "custom-" + c.id === key);
+  if (!cfg) throw Error("找不到自訂 CLI");
+  if (action === "models") return cli.customModels(cfg);
+  if (action === "login") return cli.CUSTOM_LOGIN_HINT;
+  if (action !== "version" && action !== "check") throw Error("無效操作");
+  const ver = await cli.customVersion(cfg);
+  if (action === "version")
+    return cfg.name + " " + ver + " · 執行檔可用，尚未測試帳號";
+  if (job) throw Error("目前仍有請求進行中。");
+  const probe = new AbortController();
+  job = probe;
+  try {
+    const nonce = "NX" + require("node:crypto").randomBytes(4).toString("hex");
+    const entry = cli.customEntry(cfg);
+    const result = await cli.run(
+      entry,
+      {
+        messages: [
+          {
+            role: "user",
+            content: "只回覆以下代碼，不要使用工具或補充說明。" + nonce,
+          },
+        ],
+      },
+      AbortSignal.any([probe.signal, AbortSignal.timeout(cfg.timeout * 1000 + 5000)]),
+    );
+    if (!result.includes(nonce))
+      throw Error("CLI 有回覆，但未確認讀取測試訊息。");
+    return cfg.name + " " + ver + " · 已確認能接收訊息並回覆";
+  } catch (err) {
+    if (err.name === "TimeoutError")
+      throw Error("測試逾時，請檢查登入狀態或網路。");
+    throw err;
+  } finally {
+    if (job === probe) job = null;
+  }
+}
 async function handle(e, op, arg) {
   if (
     e.sender !== win.webContents ||
@@ -282,6 +377,75 @@ async function handle(e, op, arg) {
     await openWeb(arg);
     return;
   }
+  if (op === "cliPath") {
+    const { key, action, file } = arg;
+    if (cli.isCustomKey(key)) return customCliAction(key, action);
+    if (!cli.valid(key)) throw Error("未知 CLI");
+    if (action === "models") return cli.listModels(key, cliPaths[key]);
+    if (action === "detect") return cli.detect(key);
+    if (action === "version" || action === "check") {
+      const target = cli.resolveExe(key, cliPaths[key]);
+      if (!target || file !== cliPaths[key])
+        throw Error("請先儲存目前的 CLI 路徑。");
+      const ver = await cli.version(key, target);
+      if (action === "version")
+        return cli.names[key] + " " + ver + " · 執行檔可用，尚未測試帳號";
+      if (job) throw Error("目前仍有請求進行中。");
+      const probe = new AbortController();
+      job = probe;
+      try {
+        const nonce =
+          "NX" + require("node:crypto").randomBytes(4).toString("hex");
+        const result = await cli.run(
+          { key, file: target, name: cli.names[key] },
+          {
+            messages: [
+              {
+                role: "user",
+                content: "只回覆以下代碼，不要使用工具或補充說明。" + nonce,
+              },
+            ],
+          },
+          AbortSignal.any([probe.signal, AbortSignal.timeout(60000)]),
+        );
+        if (!result.includes(nonce))
+          throw Error("CLI 有回覆，但未確認讀取測試訊息。");
+        return cli.names[key] + " " + ver + " · 已確認能接收訊息並回覆";
+      } catch (err) {
+        if (err.name === "TimeoutError")
+          throw Error("測試逾時，請檢查登入狀態或網路。");
+        throw err;
+      } finally {
+        if (job === probe) job = null;
+      }
+    }
+    if (action === "login") {
+      const target = cli.resolveExe(key, cliPaths[key]);
+      if (!target) throw Error("請先儲存有效的執行檔路徑");
+      return cli.login(key, target, openWeb);
+    }
+    if (action === "browse") {
+      const result = await require("electron").dialog.showOpenDialog(win, {
+        properties: ["openFile"],
+        filters: [
+          { name: "CLI 啟動檔", extensions: ["cmd", "exe", "bat", "ps1"] },
+          { name: "所有檔案", extensions: ["*"] },
+        ],
+      });
+      return result.canceled ? null : result.filePaths[0];
+    }
+    if (action !== "save" || typeof file !== "string") throw Error("無效路徑");
+    const checked = file.trim() ? cli.checkPath(key, file) : { file: "" };
+    if (checked.error) throw Error(checked.error);
+    const target = checked.file;
+    if (target) {
+      const t = cli.resolveTarget(key, target);
+      if (!t.command) throw Error(t.error);
+    }
+    writeCliFile({ ...cliPaths, [key]: target }, customClis);
+    return credentials();
+  }
+  if (op === "customCli") return customCliOp(arg);
   if (op === "load") return { ...credentials(), workspace: load() };
   if (op === "save") {
     const { settings, roles, chats } = arg;
@@ -296,7 +460,12 @@ async function handle(e, op, arg) {
     job?.abort();
     return;
   }
-  const p = providers.find((x) => x.id === arg.id);
+  const p =
+    providers.find((x) => x.id === arg.id) ||
+    (op === "ask" &&
+      cli.catalog(cliPaths, customClis).find((x) => x.id === arg.id && x.ready));
+  if (p?.cli && (arg.chat.temp || arg.pictures?.length))
+    throw Error("CLI 可保留自身紀錄，僅限非暫存的文字對話。");
   if (!p) throw Error("請先選擇已設定的模型服務。");
   if (op === "probe") {
     if (!p.keys.length || !p.models.includes(arg.model) || arg.url !== p.url)
@@ -336,12 +505,17 @@ async function handle(e, op, arg) {
   }
   if (op !== "ask" || job) throw Error("已有進行中的請求。");
   job = new AbortController();
-  const signal = AbortSignal.any([job.signal, AbortSignal.timeout(180000)]);
+  const signal = AbortSignal.any([
+    job.signal,
+    AbortSignal.timeout(p.custom ? p.timeout * 1000 + 5000 : 180000),
+  ]);
   const { chat, role, opts, model, pictures, query, mode, summary } = arg;
   const update = (v) => {
     if (!e.sender.isDestroyed()) e.sender.send("update", v);
   };
   try {
+    const generate = p.cli ? cli.run : complete;
+    if (p.cli) update({ status: "正在等待 " + p.name + " CLI…" });
     let memo;
     if (summary) {
       const until = chat.messages.length - (arg.onlySummary ? 0 : 3);
@@ -353,7 +527,7 @@ async function handle(e, op, arg) {
           .join("\n");
         update({ status: "整理這段對話的記憶…" });
         try {
-          const answer = await complete(
+          const answer = await generate(
             p,
             {
               model,
@@ -392,14 +566,15 @@ async function handle(e, op, arg) {
     const body = requestBody(chat, role, opts, model, sources, pictures);
     const effort = applyEffort(body, p, opts);
     update({
-      status:
-        effort === "auto" || effort === "none"
+      status: p.cli
+        ? "正在等待 " + p.name + " CLI…"
+        : effort === "auto" || effort === "none"
           ? "等待模型回答…"
           : "思考中 · " + names[effort] + "…",
     });
     const start = performance.now(),
       stats = {};
-    const text = await complete(
+    const text = await generate(
       p,
       body,
       signal,
