@@ -77,6 +77,11 @@ gradle :app:assembleRelease :app:lintRelease
 
 輸出位於 app/build/outputs/apk/release。分享版需自行使用 apksigner 簽署。原版預設使用開發環境的 debug 金鑰。tools 下提供回歸測試原始碼，ScreenTest 需另設 Robolectric 測試環境，未整合進 Gradle 建置。
 
+## 貢獻者
+
+- [Nyanko404](https://github.com/Nyanko404)：作者與維護者
+- [Claude](https://claude.com/claude-code)（Anthropic）：v1.1.5 的 CLI 修正、CLI 思考與模型管理、自訂 CLI、模型選單改版與 Android CLI 移除
+
 ## 授權
 
 Nynex 自有原始碼採 [GPL-3.0-only](LICENSE)。第三方元件沿用各自授權，詳見 [第三方說明](THIRD_PARTY.md)。
