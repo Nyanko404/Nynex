@@ -1,6 +1,7 @@
 import { contextWindow } from "./window.cjs";
 import { Effort } from "./effort.jsx";
-import { key as effortKey, names, plan } from "./effort.cjs";
+import { key as effortKey, names, plan, levels } from "./effort.cjs";
+import { isFree, isHidden } from "./modelfilter.cjs";
 import React, {
   useState as state,
   useEffect as effect,
@@ -56,7 +57,7 @@ import {
   Moon,
   MessagesSquare,
   ScanText,
-  ListFilter,
+  ListFilter, RefreshCw, EyeOff, SearchX,
   CornerDownLeft,
   ArrowUpRight,
   CloudOff,
@@ -71,6 +72,7 @@ import {
   Field,
   Settings as Prefs,
   EditRole,
+  ModelPicker,
 } from "./panels.jsx";
 import { extract } from "./attachments.js";
 const api = window.desktop.invoke;
@@ -124,6 +126,7 @@ function App({ data }) {
   const [roleMode, setMode] = state(false),
     [ids, setIds] = state({}),
     [temp, setTemp] = state(null),
+    [temporaryOptions, setTemporaryOptions] = state({}),
     [modal, show] = state(""),
     [menu, pop] = state(""),
     [query, filter] = state(""),
@@ -158,17 +161,20 @@ function App({ data }) {
     draft = drafts[key] || {},
     text = draft.text || "",
     files = draft.files || [];
+  const available = [...creds.providers, ...(creds.cli || [])];
+  // 暫存模型和推理強度只留在記憶體，不寫入全域偏好。
+  const chatCfg = temp ? { ...cfg, ...temporaryOptions } : cfg;
   const fixed =
     role?.preferredProvider &&
-    creds.providers.find((p) => p.id === role.preferredProvider);
+    available.find((p) => p.id === role.preferredProvider);
   const provider =
     fixed ||
-    creds.providers.find((p) => p.id === cfg.provider) ||
-    creds.providers.find((p) => p.keys.length) ||
+    available.find((p) => p.id === chatCfg.provider) ||
+    available.find((p) => p.keys.length) ||
     creds.providers[0];
   const model =
     (fixed && role.preferredModel) ||
-    (provider?.id === cfg.provider && cfg.model) ||
+    (provider?.id === chatCfg.provider && chatCfg.model) ||
     provider?.model ||
     "";
   // 角色覆寫只套用到這次請求，切回一般聊天不會沿用。
@@ -186,7 +192,7 @@ function App({ data }) {
           [modelKey]: role.preferredEffort ?? cfg.efforts?.[modelKey],
         },
       }
-    : cfg;
+    : chatCfg;
   const activeCfg =
     inheritedCfg.efforts?.[modelKey] === "none"
       ? {
@@ -203,7 +209,11 @@ function App({ data }) {
   const items = chats
     .filter((c) => !!c.roleId === roleMode && (!pinned || c.pin))
     .sort((a, b) => Number(!!b.pin) - Number(!!a.pin) || b.updated - a.updated);
-  const config = (v) => setCfg((c) => ({ ...c, ...v }));
+  const config = (v) =>
+    setCfg((c) => ({ ...c, ...(typeof v === "function" ? v(c) : v) }));
+  const setChatOptions = temp
+    ? (v) => setTemporaryOptions((prev) => ({ ...prev, ...v }))
+    : config;
   const change = (v) =>
     setDrafts((d) => ({ ...d, [key]: { ...d[key], ...v } }));
   const notify = (s) => {
@@ -227,6 +237,7 @@ function App({ data }) {
         delete v[temp.id];
         return v;
       });
+      setTemporaryOptions({});
       setTemp(null);
     }
   }
@@ -401,7 +412,15 @@ function App({ data }) {
   }
   async function send(retry = false, onlySummary = false) {
     if (running || pending || library) return;
-    if (!provider?.keys.length) {
+    if (provider?.cli && (!provider.ready || temp)) {
+      notify(
+        temp
+          ? "暫存對話請選擇 API 模型，CLI 可能保留紀錄。"
+          : "請在設定 → CLI 連接重新指定路徑",
+      );
+      return;
+    }
+    if (!provider?.keys.length && !provider?.cli) {
       dialog("api");
       notify("先設定服務金鑰，草稿會保留。");
       return;
@@ -425,7 +444,7 @@ function App({ data }) {
       pictures = files.map((f) => f.image).filter(Boolean);
       if (
         pictures.length &&
-        capabilities(provider, model, cfg).vision === false
+        (provider.cli || capabilities(provider, model, cfg).vision === false)
       ) {
         notify("此模型不支援圖片，請切換模型或重新加入圖片以辨識文字");
         return;
@@ -539,7 +558,7 @@ function App({ data }) {
   const anchor = ref(),
     flight = ref();
   const selected = activeCfg.efforts?.[modelKey];
-  const effort = plan(provider?.url, model, selected, 0).value;
+  const effort = plan(provider?.url, model, selected, 0, provider?.efforts).value;
   // 首次傳送時從原位置平滑停靠，切換對話不攜帶前一段的內容。
   React.useLayoutEffect(() => {
     if (!flight.current) return;
@@ -609,16 +628,28 @@ function App({ data }) {
       aria-label={"思考模式與模型，" + model + "，" + names[effort]}
       aria-expanded={modal === "effort"}
       title={model || "選擇模型"}
-      onClick={() => dialog(provider?.keys.length ? "effort" : "models")}
+      onClick={() =>
+        dialog(
+          (provider?.cli ? provider.ready : provider?.keys.length)
+            ? "effort"
+            : "models",
+        )
+      }
     >
       <Zap fill="currentColor" />
       <span>
-        {provider?.keys.length ? model.split("/").at(-1) : "選擇模型"}
+        {provider?.cli || provider?.keys.length
+          ? provider?.cli
+            ? provider.name + " · " + (model === provider.name ? "預設" : model)
+            : model.split("/").at(-1)
+          : "選擇模型"}
       </span>
-      {provider?.keys.length > 0 &&
-        capabilities(provider, model, cfg).thinking && (
-          <b className="effort-value">{names[effort]}</b>
-        )}
+      {(provider?.cli
+        ? levels(provider.url, model, provider.efforts).length > 1
+        : provider?.keys.length > 0 &&
+          capabilities(provider, model, cfg).thinking) && (
+        <b className="effort-value">{names[effort]}</b>
+      )}
       <ChevronDown />
     </button>
   );
@@ -1336,7 +1367,9 @@ function App({ data }) {
         </main>
       </div>
 
-      {["api", "gen", "memory", "look", "web", "mcp"].includes(modal) && (
+      {["api", "gen", "memory", "look", "web", "mcp", "cli", "admin"].includes(
+        modal,
+      ) && (
         <Prefs
           insert={
             library
@@ -1346,13 +1379,14 @@ function App({ data }) {
                   close();
                 }
           }
-          tab={modal}
+          tab={modal === "admin" ? "models" : modal}
           {...{ close, cfg, config, creds, update, notify }}
         />
       )}
       {modal === "editRole" && (
         <EditRole
-          providers={creds.providers}
+          cfg={cfg}
+          providers={available.filter((p) => !p.cli || p.ready)}
           role={target}
           close={close}
           notify={notify}
@@ -1387,62 +1421,27 @@ function App({ data }) {
           config={
             role
               ? (v) => updateRole({ preferredEffort: v.efforts[modelKey] })
-              : config
+              : setChatOptions
           }
           anchor={anchor.current}
           models={() => dialog("models")}
         />
       )}
       {modal === "models" && (
-        <Modal title="選擇模型" close={close}>
-          <div className="inside">
-            <Field
-              autoFocus
-              placeholder="搜尋服務或模型 ID"
-              value={query}
-              set={filter}
-            />
-            <button className="soft" onClick={() => dialog("api")}>
-              <KeyRound />
-              管理模型與 API
-            </button>
-            {creds.providers
-              .filter((p) => p.keys.length)
-              .map((p) => (
-                <div className="models" key={p.id}>
-                  <h4>{p.name}</h4>
-                  {p.models
-                    .filter((m) => !capabilities(p, m, cfg).rule.hidden)
-                    .filter((m) =>
-                      (p.name + m).toLowerCase().includes(query.toLowerCase()),
-                    )
-                    .map((m) => (
-                      <button
-                        key={m}
-                        onClick={() => {
-                          role
-                            ? updateRole({
-                                preferredProvider: p.id,
-                                preferredModel: m,
-                              })
-                            : config({ provider: p.id, model: m });
-                          close();
-                        }}
-                      >
-                        <span className="model-name">
-                          {m}
-                          <Badges {...{ p, m, cfg }} />
-                        </span>
-                        {p.id === provider?.id && m === model && <Check />}
-                      </button>
-                    ))}
-                </div>
-              ))}
-            {!creds.providers.some((p) => p.keys.length) && (
-              <p className="muted">請先新增 API Key，便能在這裡切換模型。</p>
-            )}
-          </div>
-        </Modal>
+        <ModelPicker
+          {...{
+            available,
+            provider,
+            model,
+            cfg,
+            role,
+            temp,
+            updateRole,
+            config: setChatOptions,
+            close,
+            dialog,
+          }}
+        />
       )}
       {modal === "find" && (
         <Modal title="搜尋對話" close={close}>
@@ -1569,7 +1568,7 @@ function App({ data }) {
         </Modal>
       )}
       {drag && <div className="drop">放開以加入附件</div>}
-      {note && (
+      {note && modal !== "models" && (
         <div className="toast" role="status">
           {note}
         </div>

@@ -11,8 +11,8 @@ android {
         applicationId 'ai.nynex.mobile.share'
         minSdk 26
         targetSdk 35
-        versionCode 34
-        versionName 'Nynex_v1.0'
+        versionCode 40
+        versionName 'Nynex_v1.1.5'
         testInstrumentationRunner 'android.test.InstrumentationTestRunner'
 
     }
@@ -25,7 +25,7 @@ android {
 
     buildTypes {
         release {
-            // 以獨立發行金鑰在建置後簽署
+            // 莉･迯ｨ遶狗匸陦碁≡髑ｰ蝨ｨ蟒ｺ鄂ｮ蠕檎ｰｽ鄂ｲ
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

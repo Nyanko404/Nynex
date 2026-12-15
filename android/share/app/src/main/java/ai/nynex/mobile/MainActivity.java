@@ -214,6 +214,7 @@ public final class MainActivity extends Activity {
                 .setPositiveButton("關閉",(d,i)->finish()).show();return;
         }
         state = storage.getState();
+        int removedCli = removeLegacyCli();
         currentConversationId = savedInstanceState == null ? null : savedInstanceState.getString("conversation");
         currentRoleId = savedInstanceState == null ? null : savedInstanceState.getString("role");
         roleMode = savedInstanceState != null && savedInstanceState.getBoolean("roleMode", false);
@@ -230,6 +231,26 @@ public final class MainActivity extends Activity {
         applySystemBars();
         buildShell();
         showHome();
+        if(removedCli==CliRemoval.CLEARED)Toast.makeText(this,"已移除手機 CLI，請重新選擇模型",Toast.LENGTH_LONG).show();
+    }
+
+    // 從含 CLI 的舊版升級：一次性清除供應商、設定鍵、檔案與通知；必須在任何讀取供應商/模型之前執行。
+    private int removeLegacyCli(){
+        int result=CliRemoval.NONE;
+        try{
+            result=CliRemoval.migrate(state);
+            if(result!=CliRemoval.NONE){
+                storage.removeProviderSecret(CliRemoval.ID);
+                storage.save();
+                try{
+                    android.app.NotificationManager nm=(android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE);
+                    if(nm!=null){nm.cancel(CliRemoval.NOTE_ID);nm.deleteNotificationChannel(CliRemoval.CHANNEL);}
+                }catch(RuntimeException ignored){}
+            }
+            java.io.File noBackup=getNoBackupFilesDir();
+            if(CliRemoval.hasLeftovers(noBackup))CliRemoval.deleteFiles(noBackup);
+        }catch(RuntimeException ignored){}
+        return result;
     }
 
     private void buildShell() {

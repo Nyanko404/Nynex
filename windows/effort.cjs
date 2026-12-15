@@ -11,7 +11,28 @@ const names = {
   ultra: "Ultra",
 };
 const key = (id, model) => JSON.stringify([id, model]);
-function levels(endpoint, model) {
+// CLI 可用的思考等級白名單（由小到大）。slider 的 max、ultra 會映射到最後一項。
+// Codex：-c model_reasoning_effort；Copilot：--reasoning-effort；OpenCode：model#variant。
+const cliLevels = {
+  codex: ["low", "medium", "high", "xhigh"],
+  copilot: ["low", "medium", "high", "xhigh"],
+  opencode: ["low", "medium", "high"],
+};
+// 自訂 CLI 的 key 形式為 custom-<id>，其白名單由使用者設定（custom 參數）。
+const customKey = /^custom-[a-z0-9]{4,16}$/;
+function cliKey(endpoint) {
+  const k = /^cli:\/\/([a-z]+|custom-[a-z0-9]{4,16})$/.exec(endpoint || "")?.[1];
+  return k && (Object.hasOwn(cliLevels, k) || customKey.test(k)) ? k : "";
+}
+function levels(endpoint, model, custom) {
+  const ck = cliKey(endpoint);
+  if (ck && customKey.test(ck))
+    return ["auto", ...(Array.isArray(custom) ? custom : [])];
+  if (ck) {
+    // OpenCode 的 variant 必須附在「供應商/模型」之後，預設模型無法指定。
+    if (ck === "opencode" && !/^[^/]+\/.+/.test(model || "")) return ["auto"];
+    return ["auto", ...cliLevels[ck]];
+  }
   const m = model.toLowerCase().split("/").pop();
   const common = ["low", "medium", "high"];
   let host = "";
@@ -43,8 +64,17 @@ function levels(endpoint, model) {
   return ["auto", ...list];
 }
 const presets = ["low", "medium", "high", "xhigh", "max", "ultra"];
-function plan(url, model, wanted, cap) {
-  const available = levels(url, model);
+// 自訂 CLI：六段滑桿依序對應使用者白名單，超出者用最高值。
+function customNative(list, wanted) {
+  return list[Math.min(presets.indexOf(wanted), list.length - 1)];
+}
+function plan(url, model, wanted, cap, custom) {
+  const available = levels(url, model, custom);
+  if (customKey.test(cliKey(url))) {
+    if (available.length === 1 || !presets.includes(wanted))
+      return { value: "auto", native: "auto", cap };
+    return { value: wanted, native: customNative(available.slice(1), wanted), cap };
+  }
   if (available.length === 1 || !presets.includes(wanted)) {
     const value = available.includes(wanted) ? wanted : "auto";
     return { value, native: value, cap };
@@ -60,6 +90,17 @@ function plan(url, model, wanted, cap) {
   return { value: wanted, native, cap: Math.round(cap * multiplier) };
 }
 function applyEffort(body, p, opts) {
+  if (cliKey(p.url)) {
+    const id = key(p.id, body.model),
+      choice = plan(p.url, body.model, opts.efforts?.[id], 0, p.efforts);
+    if (
+      choice.native === "auto" ||
+      !levels(p.url, body.model, p.efforts).includes(choice.native)
+    )
+      return "auto";
+    body.cliEffort = choice.native;
+    return choice.value;
+  }
   const m = body.model,
     choice = plan(p.url, m, opts.efforts?.[key(p.id, m)], body.max_tokens),
     effort = choice.native;
@@ -81,4 +122,15 @@ function applyEffort(body, p, opts) {
   }
   return choice.value;
 }
-module.exports = { names, key, levels, applyEffort, presets, plan };
+module.exports = {
+  names,
+  key,
+  levels,
+  applyEffort,
+  presets,
+  plan,
+  cliLevels,
+  cliKey,
+  customKey,
+  customNative,
+};

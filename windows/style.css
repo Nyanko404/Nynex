@@ -2141,3 +2141,636 @@ dialog.probe {
   z-index: 1;
   box-shadow: 0 2px 10px #0002;
 }
+
+.batch-actions,
+.batch-actions label,
+.batch-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.batch-actions {
+  margin: 10px 0;
+  row-gap: 6px;
+}
+.batch-actions select {
+  width: auto;
+  max-width: 100%;
+}
+.batch-actions label,
+.batch-name {
+  min-height: 32px;
+  cursor: pointer;
+}
+.batch-actions input[type="checkbox"],
+.batch-name input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  flex: none;
+}
+.batch-name strong {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.batch-report {
+  display: block;
+  line-height: 1.6;
+  color: var(--dim);
+}
+.admin .model-entry > div {
+  flex: 1 1 190px;
+}
+
+.cli-path {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  margin: 16px 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+.cli-path input,
+.cli-path .batch-actions,
+.cli-path [role="status"] {
+  grid-column: 1/-1;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.cli-path input {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  color: var(--fg);
+}
+.cli-path small:empty {
+  display: none;
+}
+
+.dialog:has(.model-picker) {
+  height: min(650px, 100%);
+}
+.dialog:has(.model-picker) > header {
+  flex: none;
+}
+.model-picker {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.picker-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 10px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.picker-tools label {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-weight: 600;
+}
+.picker-tools select {
+  flex: 1;
+}
+.picker-tools :is(select, input) {
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  color: inherit;
+  background: var(--sel);
+  border: 1px solid var(--line);
+  font: inherit;
+}
+.picker-tools option {
+  background: Canvas;
+  color: CanvasText;
+}
+.picker-actions {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.picker-actions button.soft {
+  margin: 0;
+  min-height: 38px;
+  height: auto;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1.45;
+}
+.model-picker .models {
+  padding: 8px 12px 12px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  flex: 1;
+  min-height: 0;
+}
+.model-picker .models button {
+  min-height: 44px;
+  gap: 12px;
+}
+.model-picker .models button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.model-count {
+  color: var(--dim);
+  padding: 4px 10px 7px;
+  font-size: 13px;
+}
+.model-picker .signals {
+  margin: 0;
+  flex: none;
+  gap: 6px;
+}
+.model-picker .signals > span {
+  width: 24px;
+  justify-content: flex-start;
+}
+.model-mark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  flex: none;
+  color: var(--accent);
+}
+.model-picker .models button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.model-picker .models button {
+  transition: background-color 0.14s ease;
+}
+.reduced .model-picker .models button {
+  transition: none;
+}
+.admin .batch-actions {
+  margin: 4px 0;
+}
+.admin .batch-actions + .batch-actions {
+  margin-top: 8px;
+}
+.admin [role="status"]:empty {
+  display: none;
+}
+.settings .admin .field {
+  margin: 0 0 6px;
+}
+.admin .batch-toggle {
+  margin-left: auto;
+  background: var(--sel);
+  gap: 9px;
+  min-height: 38px;
+  height: auto;
+  flex-wrap: wrap;
+}
+.admin .batch-toggle[aria-expanded="true"] {
+  color: var(--accent);
+}
+#batch-tools {
+  padding: 6px 10px;
+  background: var(--panel);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+#batch-tools .batch-actions {
+  margin: 4px 0;
+  gap: 6px 10px;
+}
+#batch-tools .batch-actions label {
+  gap: 5px;
+}
+@media (max-height: 560px) {
+  .settings > section:has(.admin) {
+    padding-block: 12px;
+  }
+  .settings > section:has(.admin) h2 {
+    margin-bottom: 8px;
+  }
+  .admin {
+    gap: 6px;
+  }
+  .admin .model-entry {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 520px) {
+  .picker-tools {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .model-picker .models button {
+    gap: 6px;
+  }
+  .model-picker .signals {
+    gap: 2px;
+  }
+}
+.model-picker .model-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  line-height: 1.45;
+}
+@media (max-height: 560px) {
+  .picker-tools {
+    padding: 10px 16px;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .picker-actions {
+    grid-column: 1/-1;
+  }
+}
+
+.cli-catalog {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.model-picker .cli-catalog button {
+  width: auto;
+  flex: none;
+  color: var(--accent);
+  min-height: 36px;
+}
+
+/* 模型管理：免費篩選、快捷操作與確認 */
+.free-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.batch-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line, currentColor);
+  border-radius: 8px;
+}
+.batch-confirm p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+/* 選擇模型：篩選列、清單列、頁尾次要動作 */
+.picker-tools {
+  align-items: center;
+  padding: 14px 20px 10px;
+  border-bottom: 0;
+}
+.picker-tools label {
+  gap: 10px;
+  white-space: nowrap;
+}
+.picker-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 20px 10px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.seg {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--sel);
+  border: 1px solid var(--line);
+}
+.seg button,
+.pill {
+  min-height: 28px;
+  height: auto;
+  padding: 2px 13px;
+  gap: 5px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.seg button[aria-pressed="true"],
+.pill[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.seg button:focus-visible,
+.pill:focus-visible {
+  outline-offset: 1px;
+}
+.pill {
+  background: var(--sel);
+  border: 1px solid var(--line);
+}
+.pill[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.pill svg {
+  width: 14px;
+  height: 14px;
+}
+.model-picker .model-count {
+  margin-left: auto;
+  padding: 0;
+  font-size: 13px;
+  text-align: right;
+  min-width: 0;
+}
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex: none;
+  color: var(--dim);
+  border-radius: 999px;
+}
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.spin {
+  animation: pickspin 0.9s linear infinite;
+}
+.reduced .spin {
+  animation: none;
+}
+@keyframes pickspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.model-picker .models {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+}
+.model-picker .models button.model-row {
+  min-height: 46px;
+  flex: none;
+}
+.model-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.model-main .model-name {
+  flex: 0 1 auto;
+}
+.model-main small {
+  flex: 1 0 100%;
+  margin: -2px 0 0;
+  font-size: 12px;
+  color: var(--dim);
+}
+.model-row.default {
+  margin-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+  border-radius: 9px 9px 0 0;
+}
+.tag-free {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 18px;
+  color: #249f83;
+  background: color-mix(in srgb, #249f83 16%, transparent);
+}
+.picker-note {
+  padding: 4px 10px 6px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.picker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 12px;
+  color: var(--dim);
+  text-align: center;
+}
+.picker-empty svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.4;
+  opacity: 0.8;
+}
+.picker-empty p {
+  margin: 0;
+}
+.model-picker .models .picker-empty button {
+  width: auto;
+  min-height: 32px;
+  padding: 4px 14px;
+  justify-content: center;
+  background: var(--sel);
+  color: var(--accent);
+  border-radius: 999px;
+}
+.picker-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+}
+.picker-actions button.ghost {
+  min-height: 30px;
+  padding: 3px 10px;
+  font-size: 13px;
+  color: var(--dim);
+  background: none;
+}
+.picker-actions button.ghost svg {
+  width: 15px;
+  height: 15px;
+}
+.picker-actions button.ghost:hover:not(:disabled) {
+  color: var(--fg);
+}
+@media (max-width: 520px) {
+  .picker-filter {
+    padding-inline: 14px;
+    flex-wrap: wrap;
+  }
+}
+
+/* 模型管理：篩選與批量操作 */
+.admin .batch-actions:has(.seg) {
+  gap: 8px;
+}
+.batch-label {
+  font-size: 13px;
+  color: var(--dim);
+}
+#batch-tools .batch-actions button:not(.pill, .primary) {
+  min-height: 30px;
+  padding: 3px 11px;
+  font-size: 13px;
+  background: var(--sel);
+}
+#batch-tools .batch-actions button:not(.pill, .primary):disabled {
+  background: none;
+}
+#batch-tools .batch-actions.quick button:not(:disabled) {
+  color: var(--accent);
+}
+.batch-confirm {
+  gap: 8px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 12px;
+  justify-content: flex-end;
+}
+.batch-confirm p {
+  line-height: 1.55;
+  color: var(--fg);
+}
+.batch-confirm button {
+  min-height: 32px;
+  padding: 3px 14px;
+  font-size: 13px;
+}
+.batch-confirm button:not(.primary) {
+  background: var(--sel);
+}
+
+/* 自訂 CLI 表單整理 */
+.cli-path .field,
+.settings .cli-path .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.cli-path .field input,
+.cli-path .field select,
+.cli-path .field textarea {
+  color: var(--fg);
+  font-size: 15px;
+}
+.cli-path .batch-actions {
+  margin: 0 0 12px;
+}
+.cli-path .batch-actions button {
+  min-height: 32px;
+  padding: 3px 14px;
+  font-size: 13px;
+  background: var(--sel);
+}
+.cli-path .batch-actions button.primary {
+  background: var(--cta);
+}
+
+/* 角色表單：固定模型觸發器（開啟與聊天相同的選擇模型彈窗） */
+.role-model {
+  display: block;
+  min-width: 0;
+}
+.role-model > span:first-child {
+  display: block;
+}
+.model-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border-radius: 11px;
+  color: inherit;
+  background: var(--sel);
+  border: 1px solid var(--line);
+  font: inherit;
+  text-align: left;
+  justify-content: flex-start;
+}
+.model-trigger:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+.model-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.model-trigger-text {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.model-trigger-provider {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--dim);
+}
+.model-trigger-sep {
+  flex: none;
+  color: var(--dim);
+}
+.model-trigger-model {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.model-trigger > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--dim);
+}
+.tag-effort {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.role-options select:disabled {
+  opacity: 0.6;
+}
+.role-options > .role-model {
+  display: block;
+  align-items: initial;
+}

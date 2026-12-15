@@ -342,7 +342,9 @@ const server = http.createServer((req, res) => {
     await click("新增角色");
     await p.getByLabel("角色名稱").fill("小葵");
     await p.getByLabel("性格與設定").fill("花店店長");
-    await p.getByLabel("固定模型").selectOption({ index: 1 });
+    await p.getByRole("button", { name: /固定模型/ }).click();
+    await p.locator(".model-picker .models button.model-row:not(.default)").first().click();
+    await p.locator(".model-picker").waitFor({ state: "detached" });
     await p.getByLabel("固定思考檔位").selectOption("high");
     await p.getByLabel(/Temperature/).press("ArrowLeft");
     await snap("role-model");

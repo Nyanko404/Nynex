@@ -11,7 +11,7 @@ export function Effort({
   close,
   anchor,
 }) {
-  const options = levels(provider?.url, model),
+  const options = levels(provider?.url, model, provider?.efforts),
     choices = presets,
     id = key(provider?.id, model);
   const { value, native, cap } = plan(
@@ -19,6 +19,7 @@ export function Effort({
     model,
     cfg.efforts?.[id],
     { 省量: 768, 平衡: 1536, 完整: 3072 }[cfg.usage],
+    provider?.efforts,
   );
   const ready = options.length > 1,
     step = Math.max(0, choices.indexOf(value));
@@ -179,9 +180,28 @@ export function Effort({
             />
           </div>
         ) : (
-          <small>此模型沒有已確認的強度選項，點上方名稱換模型。</small>
+          <small>
+            {provider?.custom
+              ? "此自訂 CLI 未設定思考參數範本與允許值，只使用預設。可在設定 → CLI 連接編輯。"
+              : provider?.key === "opencode" && provider?.cli
+                ? "請先選擇「供應商/模型」才能指定思考等級，點上方名稱換模型。"
+                : "此模型沒有已確認的強度選項，點上方名稱換模型。"}
+          </small>
         )}
-        {ready && (
+        {ready && provider?.cli && (
+          <small className="limit">
+            實際送出：{names[native] && !provider.custom ? names[native] + "（" + native + "）" : native}
+            {provider.custom && value !== "auto"
+              ? " · 依自訂允許值依序對應，超出者用最高值"
+              : native !== value && value !== "auto"
+                ? " · CLI 不支援「" + names[value] + "」，改用最高可用等級"
+                : ""}
+            {provider.key === "opencode"
+              ? " · 依模型支援，不支援時使用預設"
+              : ""}
+          </small>
+        )}
+        {ready && !provider?.cli && (
           <small className="limit">
             模型推理 {names[native]} · 上限 {cap.toLocaleString("en-US")} tokens
           </small>

@@ -15,3 +15,10 @@ local.properties
 *.exe
 windows/tests/*.png
 .idea/
+
+/android/native/
+
+# 本機備份與 UI 截圖
+*.bak
+*.bak[0-9]
+windows/tests/ui-shots/

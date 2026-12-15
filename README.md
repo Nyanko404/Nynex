@@ -1,4 +1,4 @@
-# Nynex_v1.0
+# Nynex_v1.1.5
 
 繁體中文 AI 對話與角色扮演用戶端，支援 Windows x64 和 Android 8 以上。需自行提供模型供應商 API Key，手機不執行本地語言模型。
 
@@ -6,11 +6,27 @@
 
 |檔案|適用情境|
 |---|---|
-|Nynex_v1.0_Windows_x64_Setup.exe|Windows x64 安裝程式，未簽署 Authenticode|
-|Nynex_v1.0_Share_Universal.apk|Android 新安裝、分享，套件 ai.nynex.mobile.share|
-|Nynex_v1.0_Original.apk|原版使用者更新，套件 ai.nynex.mobile，沿用舊版測試簽章|
+|Nynex_v1.1.4_Windows_x64_Setup.exe|Windows x64 安裝程式，未簽署 Authenticode|
+|Nynex_v1.1.5_Share_Universal.apk|Android 新安裝、分享，套件 ai.nynex.mobile.share|
+|Nynex_v1.1.5_Original.apk|原版使用者更新，套件 ai.nynex.mobile，沿用舊版測試簽章|
 
-兩個 APK 都是完整安裝包，資料分開。更新前請先備份。相同套件須有相同簽章且裝置上的版本碼不得高於 34。自行建置時請使用自己的簽署金鑰。
+兩個 APK 都是完整安裝包，資料分開。更新前請先備份。相同套件須有相同簽章且裝置上的版本碼不得高於 40。自行建置時請使用自己的簽署金鑰。
+
+## 模型選單
+
+先在上方選供應商，再搜尋或捲動該服務的模型。選定模型才會套用，關閉選單會保留原本設定。
+
+## 模型批量管理
+
+在「模型管理」先搜尋或篩選，再勾選模型。可全選符合項目、反選、清除選取、批量隱藏、批量顯示或測試。全選包含未展開的項目。測試預設只送文字，可加選視覺、工具和思考。每項會呼叫供應商，遇到授權、餘額或限流問題會中止。隱藏不會刪除供應商或重設已選模型。
+
+## CLI 使用方式
+
+Windows 在「設定 → CLI 連接」選擇本機 opencode.exe、copilot.exe 或 codex.exe，儲存後可從模型選單使用已登入的帳號。自動偵測不代表已登入。從模型選單選擇本機 CLI 後會載入目錄。若只列出 auto，代表該次 CLI 沒有列出其他模型。可在搜尋框輸入完整 ID 手動指定，實際使用仍依帳號權限。
+
+Windows 也可在「自訂 CLI」新增其他 CLI，並使用思考等級、只看免費與批量隱藏。CLI 仍需網路、雲端帳號及可用額度，僅接收文字。
+
+Android 自 v1.1.5 起不再內建 CLI，更新後會自動移除舊版的 CLI 設定與檔案。
 
 ## 開始使用
 
