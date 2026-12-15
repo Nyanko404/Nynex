@@ -6,7 +6,7 @@
 
 |檔案|適用情境|
 |---|---|
-|Nynex_v1.1.4_Windows_x64_Setup.exe|Windows x64 安裝程式，未簽署 Authenticode|
+|Nynex_v1.1.5_Windows_x64_Setup.exe|Windows x64 安裝程式，未簽署 Authenticode|
 |Nynex_v1.1.5_Share_Universal.apk|Android 新安裝、分享，套件 ai.nynex.mobile.share|
 |Nynex_v1.1.5_Original.apk|原版使用者更新，套件 ai.nynex.mobile，沿用舊版測試簽章|
 
